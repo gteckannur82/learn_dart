@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dart Masterclass – Complete Learning Path</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap');
+    .code-block { background-color: #1e1e1e; color: #d4d4d4; font-family: 'Fira Code', monospace; line-height: 1.6; }
+    .sidebar-link.active { background-color: #4f46e5; color: white; border-radius: 0.5rem; }
+    .sidebar-link { transition: all 0.2s ease; border-radius: 0.5rem; margin-bottom: 2px; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    .animate-fade { animation: fadeIn 0.3s ease-in; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 font-sans">
+
+<nav class="bg-indigo-700 text-white p-4 sticky top-0 z-50 shadow-md">
+    <div class="container mx-auto flex justify-between items-center">
+        <h1 class="text-xl font-bold flex items-center gap-2">
+            <i class="fas fa-code"></i> Dart Complete Guide
+        </h1>
+        <div class="relative">
+            <i class="fas fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+            <input id="searchInput" placeholder="Search topics..." class="pl-8 pr-3 py-1.5 rounded-md text-slate-800 text-sm w-48 md:w-80 focus:ring-2 focus:ring-indigo-400 outline-none">
+        </div>
+    </div>
+</nav>
+
+<div class="flex flex-col md:flex-row min-h-screen">
+    <aside class="w-full md:w-72 bg-white border-r p-4 overflow-y-auto sticky top-16 h-[calc(100vh-64px)]">
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4 px-2">Table of Contents</p>
+        <div id="sidebar-nav" class="flex flex-col gap-1"></div>
+    </aside>
+
+    <main class="flex-1 p-6 lg:p-12 overflow-x-hidden">
+        <div id="content-area" class="max-w-4xl mx-auto animate-fade">
+            </div>
+    </main>
+</div>
+
+<script>
+const dartTopics = [
+    {
+        id:'intro',
+        title:'What is Dart?',
+        description:'Dart is a modern, object-oriented, type-safe programming language developed by Google.',
+        example:`void main() {\n  print('Hello Dart');\n}`,
+        tips:['Used for backend, CLI, mobile & web.','Strongly typed but flexible.','Compiles to native & JavaScript.']
+    },
+    {
+        id:'variables',
+        title:'Var, Dynamic & Num',
+        description:'Dart provides flexible ways to handle variable types.',
+        example:`void main() {\n  var name = 'Alice'; // Type inferred as String\n  dynamic val = 10;   // Type can change at runtime\n  val = 'Ten';        // Legal in dynamic\n  num price = 99.5;   // Can be int or double\n}`,
+        tips:['Prefer "var" for local variables.','Use "num" if a variable can be both integer and decimal.']
+    },
+    {
+        id:'final-const',
+        title:'Final vs Const',
+        description:'Keywords used to define immutable (unchanging) variables.',
+        example:`void main() {\n  final currentTime = DateTime.now(); // Set at runtime\n  const pi = 3.14; // Set at compile-time\n}`,
+        tips:['Use const for hardcoded values.','Use final for values fetched from APIs or databases.']
+    },
+    {
+        id:'datatypes',
+        title:'Data Types',
+        description:'Core built-in data types in Dart.',
+        example:`void main() {\n  int a = 10;\n  double b = 5.5;\n  bool isActive = true;\n  String text = 'Dart';\n}`,
+        tips:['Everything in Dart is an Object.','Null safety prevents variables from being null by default.']
+    },
+    {
+        id:'strings',
+        title:'Strings & Interpolation',
+        description:'Combining variables into text strings using the $ symbol.',
+        example:`void main() {\n  String name = 'Bob';\n  int age = 25;\n  print('My name is $name');\n  print('Age next year: \${age + 1}');\n}`,
+        tips:['Use $name for variables.','Use ${expression} for logic inside strings.']
+    },
+    {
+        id:'string-methods',
+        title:'String Methods',
+        description:'Essential methods to manipulate text.',
+        example:`void main() {\n  String s = '  Dart  ';\n  print(s.trim()); // "Dart"\n  print(s.contains('ar')); // true\n  print(s.replaceAll('a', '@')); // D@rt\n}`,
+        tips:['Strings are immutable; methods always return a new string.']
+    },
+    {
+        id:'ifelse',
+        title:'If / Else & Nested If',
+        description:'Controlling the flow of your application with conditions.',
+        example:`void main() {\n  int marks = 85;\n  if (marks >= 90) {\n    print('A');\n  } else if (marks >= 80) {\n    print('B');\n  } else {\n    print('F');\n  }\n}`,
+        tips:['Conditions must always evaluate to a bool (true/false).']
+    },
+    {
+        id:'loops',
+        title:'Loops (For & While)',
+        description:'Repeating tasks multiple times.',
+        example:`void main() {\n  for(int i=0; i<3; i++) {\n    print('Loop $i');\n  }\n\n  var list = ['a','b'];\n  for(var item in list) {\n    print(item);\n  }\n}`,
+        tips:['Use for-in loops for cleaner collection iteration.']
+    },
+    {
+        id:'lists',
+        title:'Lists (Typed & Dynamic)',
+        description:'Ordered collections of items.',
+        example:`void main() {\n  List<String> fruits = ['Apple','Banana'];\n  fruits.add('Mango');\n  print(fruits.length); // 3\n  print(fruits[0]); // Apple\n}`,
+        tips:['Use List<Type> to ensure type safety.','Indices always start at 0.']
+    },
+    {
+        id:'maps-complex',
+        title:'Maps & List of Maps',
+        description:'Key-value pairs, commonly used for JSON data.',
+        example:`void main() {\n  Map<String, dynamic> user = {'name': 'John', 'age': 30};\n  \n  List<Map<String, dynamic>> users = [\n    {'id': 1, 'name': 'Alice'},\n    {'id': 2, 'name': 'Bob'}\n  ];\n  print(users[1]['name']); // Bob\n}`,
+        tips:['Extremely common when working with REST APIs.']
+    },
+    {
+        id:'functions',
+        title:'Functions & Arrow Syntax',
+        description:'Reusable blocks of code.',
+        example:`// Normal Function\nint add(int a, int b) { return a + b; }\n\n// Arrow Function\nint sub(int a, int b) => a - b;\n\nvoid main() {\n  print(add(10, 5));\n}`,
+        tips:['Use arrow syntax (=>) for one-line functions.']
+    },
+    {
+        id:'class-object',
+        title:'Class & Object',
+        description:'The core of Object-Oriented Programming (OOP).',
+        example:`class Person {\n  String name;\n  Person(this.name); // Constructor\n  void sayHi() => print('I am $name');\n}\n\nvoid main() {\n  var p = Person('Jack');\n  p.sayHi();\n}`,
+        tips:['The "this" keyword refers to the current instance.']
+    },
+    {
+        id:'async',
+        title:'Async / Await (Futures)',
+        description:'Handling code that takes time (like fetching data).',
+        example:`Future<void> main() async {\n  print('Loading...');\n  await Future.delayed(Duration(seconds: 1));\n  print('Done!');\n}`,
+        tips:['"await" can only be used inside an "async" function.']
+    }
+];
+
+const sidebarNav = document.getElementById('sidebar-nav');
+const contentArea = document.getElementById('content-area');
+const searchInput = document.getElementById('searchInput');
+
+function renderContent(id){
+    const t = dartTopics.find(x => x.id === id);
+    if(!t) return;
+
+    contentArea.classList.remove('animate-fade');
+    void contentArea.offsetWidth; // Trigger reflow
+    contentArea.classList.add('animate-fade');
+
+    contentArea.innerHTML = `
+        <h2 class="text-4xl font-extrabold mb-4 text-indigo-900">${t.title}</h2>
+        <p class="text-xl text-slate-600 mb-8 leading-relaxed">${t.description}</p>
+
+        <div class="rounded-xl overflow-hidden shadow-2xl mb-10 border border-slate-200">
+            <div class="bg-slate-800 px-4 py-2.5 flex justify-between items-center">
+                <span class="text-indigo-300 text-xs font-mono font-bold tracking-widest uppercase">example.dart</span>
+                <button onclick="copyCode(this)" class="text-slate-300 hover:text-white transition text-sm flex items-center gap-2">
+                    <i class="far fa-copy"></i> <span>Copy</span>
+                </button>
+            </div>
+            <pre class="code-block p-6 overflow-x-auto"><code>${t.example}</code></pre>
+        </div>
+
+        <div class="bg-indigo-50 p-6 rounded-xl border-l-4 border-indigo-600 shadow-sm">
+            <h4 class="font-bold text-indigo-900 mb-3 flex items-center gap-2">
+                <i class="fas fa-lightbulb"></i> Trainer Insights
+            </h4>
+            <ul class="space-y-2">
+                ${t.tips.map(tip => `
+                    <li class="flex items-start gap-3 text-indigo-800">
+                        <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0"></span>
+                        ${tip}
+                    </li>
+                `).join('')}
+            </ul>
+        </div>
+    `;
+    
+    document.querySelectorAll('.sidebar-link').forEach(b => {
+        b.classList.toggle('active', b.dataset.id === id);
+    });
+    window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function buildSidebar(filter = ''){
+    sidebarNav.innerHTML = '';
+    const filtered = dartTopics.filter(t => t.title.toLowerCase().includes(filter.toLowerCase()));
+    
+    if(filtered.length === 0) {
+        sidebarNav.innerHTML = '<p class="text-slate-400 text-sm p-4">No topics found...</p>';
+        return;
+    }
+
+    filtered.forEach(t => {
+        const b = document.createElement('button');
+        b.className = 'sidebar-link text-left px-4 py-2.5 hover:bg-slate-100 text-sm font-medium text-slate-700';
+        b.innerText = t.title;
+        b.dataset.id = t.id;
+        b.onclick = () => renderContent(t.id);
+        sidebarNav.appendChild(b);
+    });
+}
+
+async function copyCode(btn){
+    const code = document.querySelector('code').innerText;
+    await navigator.clipboard.writeText(code);
+    const span = btn.querySelector('span');
+    const icon = btn.querySelector('i');
+    
+    span.innerText = 'Copied!';
+    icon.className = 'fas fa-check text-green-400';
+    
+    setTimeout(() => {
+        span.innerText = 'Copy';
+        icon.className = 'far fa-copy';
+    }, 2000);
+}
+
+searchInput.oninput = e => buildSidebar(e.target.value);
+
+// Initialize
+buildSidebar();
+renderContent('intro');
+</script>
+
+</body>
+</html>
